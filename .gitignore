@@ -1,0 +1,9 @@
+# build output
+cpp/build/
+# third-party SDKs (OpenCV, ONNX Runtime) - see cpp/README.md
+third_party/
+# model weights - export with: yolo export model=yolov8n-pose.pt format=onnx
+*.onnx
+*.pt
+__pycache__/
+.venv/
