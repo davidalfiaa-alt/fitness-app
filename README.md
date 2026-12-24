@@ -1,0 +1,33 @@
+# Fitness App — real-time squat coach
+
+Camera → pose estimation → joint angles → rep counting + form feedback.
+
+Two implementations of the same pipeline:
+
+| | Stack | Notes |
+|---|---|---|
+| [`squat_coach.py`](squat_coach.py) | Python, MediaPipe Pose, OpenCV | Prototype — quick to run and tweak |
+| [`cpp/`](cpp/) | C++17, ONNX Runtime (YOLOv8-pose), OpenCV, CMake | Multithreaded real-time engine: capture / inference / render threads joined by bounded frame queues |
+
+```
+[capture thread] --frames(cap 1)--> [inference thread] --results(cap 2)--> [main: render]
+  cv::VideoCapture                    ONNX Runtime YOLOv8-pose              OpenCV HighGUI
+                                      + angles, EMA, rep state machine
+```
+
+## Python prototype
+
+```bash
+pip install -r requirements.txt
+python squat_coach.py               # webcam 0
+python squat_coach.py --src squat.mp4
+```
+
+Film from the side, with your whole body in frame.
+
+## C++ engine
+
+See [`cpp/README.md`](cpp/README.md) for exporting the model, dependencies (OpenCV, ONNX Runtime) and the build.
+Model weights and third-party SDKs are not committed.
+
+Related: **ApiBridge** — the ASP.NET Core WebSocket API that connects the mobile app to this engine.
