@@ -8,8 +8,8 @@ import argparse
 import time
 
 import cv2
-import numpy as np
 import mediapipe as mp
+import numpy as np
 
 mp_pose = mp.solutions.pose
 mp_draw = mp.solutions.drawing_utils
