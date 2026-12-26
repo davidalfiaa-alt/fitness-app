@@ -1,6 +1,8 @@
 # Fitness App — real-time squat coach
 
 [![CI](https://github.com/davidalfiaa-alt/fitness-app/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/davidalfiaa-alt/fitness-app/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/davidalfiaa-alt/fitness-app/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/davidalfiaa-alt/fitness-app/actions/workflows/codeql.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Camera → pose estimation → joint angles → rep counting + form feedback.
 
@@ -34,7 +36,8 @@ Model weights and third-party SDKs are not committed.
 
 ## Development
 
-Every pull request runs CI: clang-format, ruff, and build + unit tests on Linux (GCC) and Windows (MSVC).
+Every pull request runs CI: clang-format, ruff, build + unit tests on Linux (GCC) and Windows (MSVC),
+the tests again under AddressSanitizer/UBSan and ThreadSanitizer, a coverage report, and CodeQL security scanning.
 Pushing a version tag builds, tests and publishes a Windows release package.
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
