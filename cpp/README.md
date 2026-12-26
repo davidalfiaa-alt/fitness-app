@@ -13,26 +13,35 @@ yolo export model=yolov8n-pose.pt format=onnx imgsz=640
 ```
 Produces `yolov8n-pose.onnx` with output `[1, 56, 8400]`.
 
-## 2. Dependencies (Windows)
-- **Visual Studio 2022** with "Desktop development with C++" (gives MSVC + CMake)
-- **OpenCV**: download the Windows release from opencv.org, extract to `C:\opencv`,
-  add `C:\opencv\build\x64\vc16\bin` to PATH
-- **ONNX Runtime**: download `onnxruntime-win-x64-<ver>.zip` from github.com/microsoft/onnxruntime/releases,
-  extract to `C:\onnxruntime`
+## 2. Build & test
 
-## 3. Build & run
+**Windows** (Visual Studio 2022 or newer with "Desktop development with C++", and 7-Zip):
+```bat
+cpp\build.bat
 ```
-cmake -B build -DOpenCV_DIR=C:/opencv/build -DONNXRUNTIME_DIR=C:/onnxruntime
-cmake --build build --config Release
-build\Release\fitness_app.exe yolov8n-pose.onnx          # webcam
-build\Release\fitness_app.exe yolov8n-pose.onnx squat.mp4
+One command: downloads the pinned OpenCV and ONNX Runtime into `third_party/` (verified by SHA-256),
+configures with the `windows` CMake preset, builds the app and the unit tests, and runs the tests.
+
+**Linux**:
+```bash
+sudo apt-get install libopencv-dev ninja-build
+bash scripts/fetch-deps.sh
+cd cpp && cmake --preset linux && cmake --build --preset linux && ctest --preset linux
 ```
 
-## Next steps (week 3)
+The logic (angles, smoothing, rep counting, frame queue) lives in the `fitness_core` library, which needs
+neither a camera nor the model, so it is covered by unit tests in [`tests/`](tests/).
+
+## 3. Run
+```
+build\windows\fitness_app.exe yolov8n-pose.onnx          # webcam
+build\windows\fitness_app.exe yolov8n-pose.onnx squat.mp4
+```
+
+## Next steps
 - [ ] Preallocated input buffer instead of `blobFromImage` per frame
 - [ ] Per-stage latency log -> CSV, report p50/p95
 - [ ] Input size 320 vs 640: accuracy vs latency
 - [ ] GPU / DirectML execution provider
 - [ ] Handle "person left frame" + low-confidence states
-- [ ] Unit tests for `angleDeg` and `SquatCounter` (feed synthetic angle sequences)
 - [ ] Second exercise via an `Exercise` interface (push-up)

@@ -1,5 +1,7 @@
 # Fitness App — real-time squat coach
 
+[![CI](https://github.com/davidalfiaa-alt/fitness-app/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/davidalfiaa-alt/fitness-app/actions/workflows/ci.yml)
+
 Camera → pose estimation → joint angles → rep counting + form feedback.
 
 Two implementations of the same pipeline:
@@ -27,7 +29,13 @@ Film from the side, with your whole body in frame.
 
 ## C++ engine
 
-See [`cpp/README.md`](cpp/README.md) for exporting the model, dependencies (OpenCV, ONNX Runtime) and the build.
+See [`cpp/README.md`](cpp/README.md) for exporting the model, the one-command build and the unit tests.
 Model weights and third-party SDKs are not committed.
+
+## Development
+
+Every pull request runs CI: clang-format, ruff, and build + unit tests on Linux (GCC) and Windows (MSVC).
+Pushing a version tag builds, tests and publishes a Windows release package.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Related: **ApiBridge** — the ASP.NET Core WebSocket API that connects the mobile app to this engine.
