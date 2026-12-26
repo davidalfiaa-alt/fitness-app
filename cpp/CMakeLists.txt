@@ -13,6 +13,23 @@ if(FITNESS_BUILD_APP)
 endif()
 find_package(OpenCV REQUIRED COMPONENTS ${opencv_components})
 
+# Sanitizers and coverage (GCC/Clang). Set before any target so they apply to everything,
+# GoogleTest included - mixing instrumented and plain code gives false reports.
+set(FITNESS_SANITIZE "" CACHE STRING "Sanitizers to enable, e.g. address,undefined or thread")
+option(FITNESS_COVERAGE "Instrument for code coverage (gcov)" OFF)
+if((FITNESS_SANITIZE OR FITNESS_COVERAGE) AND MSVC)
+    message(FATAL_ERROR "FITNESS_SANITIZE / FITNESS_COVERAGE are supported with GCC or Clang only")
+endif()
+if(FITNESS_SANITIZE)
+    # -fno-sanitize-recover makes every finding fatal, so the test that triggers it fails.
+    add_compile_options(-fsanitize=${FITNESS_SANITIZE} -fno-sanitize-recover=all -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=${FITNESS_SANITIZE})
+endif()
+if(FITNESS_COVERAGE)
+    add_compile_options(--coverage -O0)
+    add_link_options(--coverage)
+endif()
+
 function(fitness_warnings target)
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /permissive- /WX)
