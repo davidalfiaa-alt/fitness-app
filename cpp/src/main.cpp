@@ -21,7 +21,7 @@
 
 #include "frame_queue.hpp"
 #include "pose_estimator.hpp"
-#include "squat_counter.hpp"
+#include "rep_engine.hpp"
 
 using Clock = std::chrono::steady_clock;
 
@@ -37,7 +37,6 @@ struct Result {
     Frame frame;
     std::optional<Pose> pose;
     Feedback fb;
-    float kneeAngle;
     double inferMs;
 };
 
@@ -52,7 +51,7 @@ static void drawText(cv::Mat& img, const std::string& s, cv::Point p, double siz
     cv::putText(img, s, p, cv::FONT_HERSHEY_SIMPLEX, size, color, 2, cv::LINE_AA);
 }
 
-static void render(Result& r, double fps, std::size_t dropped) {
+static void render(Result& r, const std::string& angleLabel, double fps, std::size_t dropped) {
     cv::Mat& img = r.frame.img;
     if (r.pose) {
         const auto& k = r.pose->kps;
@@ -65,7 +64,7 @@ static void render(Result& r, double fps, std::size_t dropped) {
     cv::rectangle(img, cv::Point(0, 0), cv::Point(img.cols, 90), cv::Scalar(0, 0, 0), -1);
     drawText(img, "Reps: " + std::to_string(r.fb.reps), {15, 40}, 1.2, {0, 255, 0});
     drawText(img, r.fb.repMsg, {15, 78}, 0.8, {255, 255, 255});
-    if (r.kneeAngle > 0) drawText(img, "knee " + std::to_string(int(r.kneeAngle)), {260, 40}, 0.8, {255, 255, 255});
+    if (r.fb.angle) drawText(img, angleLabel + " " + std::to_string(int(*r.fb.angle)), {260, 40}, 0.8, {255, 255, 255});
 
     const double latency = ms(Clock::now() - r.frame.captured);
     drawText(img, cv::format("%.0f FPS  infer %.0fms  e2e %.0fms  dropped %zu", fps, r.inferMs, latency, dropped),
@@ -112,31 +111,17 @@ int main(int argc, char** argv) {
         frames.close();
     });
 
+    RepEngine engine(exercises::squat());
+    const std::string title = "Fitness App - " + engine.exercise().name;
+
     // Thread 2: pose inference + exercise logic.
     std::jthread inferThread([&] {
-        SquatCounter counter;
-        Ema kneeF, leanF;
         while (auto f = frames.pop()) {
             const auto t0 = Clock::now();
             auto pose = estimator.detect(f->img);
             const double inferMs = ms(Clock::now() - t0);
-
-            Feedback fb = counter.current();
-            float knee = -1;
-            if (pose) {
-                const auto& k = pose->kps;
-                // Use whichever side faces the camera.
-                const bool left = k[LHip].conf + k[LKnee].conf >= k[RHip].conf + k[RKnee].conf;
-                const auto& sh = k[left ? LShoulder : RShoulder];
-                const auto& hip = k[left ? LHip : RHip];
-                const auto& kn = k[left ? LKnee : RKnee];
-                const auto& ank = k[left ? LAnkle : RAnkle];
-                if (kn.conf > 0.5f && hip.conf > 0.5f && ank.conf > 0.5f) {
-                    knee = kneeF(angleDeg(hip.pt, kn.pt, ank.pt));
-                    fb = counter.update(knee, leanF(leanFromVertical(hip.pt, sh.pt)));
-                }
-            }
-            results.push({std::move(*f), std::move(pose), std::move(fb), knee, inferMs});
+            Feedback fb = engine.update(pose);
+            results.push({std::move(*f), std::move(pose), std::move(fb), inferMs});
         }
         results.close();
     });
@@ -149,8 +134,8 @@ int main(int argc, char** argv) {
         fps = 0.9 * fps + 0.1 * (1000.0 / std::max(ms(now - prev), 1.0));
         prev = now;
 
-        render(*r, fps, frames.dropped());
-        cv::imshow("Fitness App - Squat Coach (C++)", r->frame.img);
+        render(*r, engine.exercise().angleLabel, fps, frames.dropped());
+        cv::imshow(title, r->frame.img);
         if ((cv::waitKey(1) & 0xFF) == 'q') break;
     }
 

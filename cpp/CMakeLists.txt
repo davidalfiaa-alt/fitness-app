@@ -50,9 +50,10 @@ endfunction()
 
 # Core: exercise logic and pipeline primitives. No camera, model or ONNX Runtime needed,
 # so it builds and tests anywhere.
-add_library(fitness_core INTERFACE)
-target_include_directories(fitness_core INTERFACE src)
-target_link_libraries(fitness_core INTERFACE ${OpenCV_LIBS})
+add_library(fitness_core STATIC src/exercises.cpp src/rep_engine.cpp)
+target_include_directories(fitness_core PUBLIC src)
+target_link_libraries(fitness_core PUBLIC ${OpenCV_LIBS})
+fitness_warnings(fitness_core)
 
 if(FITNESS_BUILD_APP)
     set(ONNXRUNTIME_DIR "" CACHE PATH "Extracted onnxruntime release folder (contains include/ and lib/)")
@@ -92,7 +93,8 @@ if(FITNESS_BUILD_TESTS)
     enable_testing()
     add_executable(fitness_tests
         tests/test_geometry.cpp
-        tests/test_squat_counter.cpp
+        tests/test_rep_counter.cpp
+        tests/test_rep_engine.cpp
         tests/test_frame_queue.cpp)
     target_link_libraries(fitness_tests PRIVATE fitness_core GTest::gtest_main)
     fitness_warnings(fitness_tests)
