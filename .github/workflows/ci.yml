@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A new push to the same branch or PR cancels the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    name: Format (clang-format)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: pipx install clang-format==22.1.3
+      - run: clang-format --dry-run --Werror cpp/src/*.cpp cpp/src/*.hpp cpp/tests/*.cpp
+
+  python:
+    name: Lint (Python)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: pipx install ruff==0.17.8
+      - run: ruff check --output-format=github .
+
+  linux:
+    name: Build & test (Linux, GCC)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install OpenCV and Ninja
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libopencv-dev ninja-build
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: third_party/dl
+          key: deps-linux-${{ hashFiles('scripts/fetch-deps.sh') }}
+      - run: bash scripts/fetch-deps.sh
+      - run: cmake --preset linux
+        working-directory: cpp
+      - run: cmake --build --preset linux
+        working-directory: cpp
+      - run: ctest --preset linux --output-junit test-results.xml
+        working-directory: cpp
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: test-results-linux
+          path: cpp/build/linux/test-results.xml
+
+  windows:
+    name: Build & test (Windows, MSVC)
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: third_party/dl
+          key: deps-windows-${{ hashFiles('scripts/fetch-deps.ps1') }}
+      # build.bat is what developers run: fetch deps, configure, build, test.
+      - run: cpp\build.bat
+        shell: cmd
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fitness_app-windows-x64
+          path: |
+            cpp/build/windows/fitness_app.exe
+            cpp/build/windows/*.dll
+          retention-days: 14
