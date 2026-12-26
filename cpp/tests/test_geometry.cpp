@@ -2,7 +2,7 @@
 
 #include <gtest/gtest.h>
 
-#include "squat_counter.hpp"
+#include "geometry.hpp"
 
 TEST(AngleDeg, RightAngle) { EXPECT_NEAR(angleDeg({1, 0}, {0, 0}, {0, 1}), 90.f, 1e-3f); }
 
