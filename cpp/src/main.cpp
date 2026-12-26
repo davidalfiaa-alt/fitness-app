@@ -41,10 +41,12 @@ struct Result {
     double inferMs;
 };
 
+// clang-format off
 static constexpr std::array<std::pair<int, int>, 12> kSkeleton{{
     {5, 6}, {5, 7}, {7, 9}, {6, 8}, {8, 10}, {5, 11},
     {6, 12}, {11, 12}, {11, 13}, {13, 15}, {12, 14}, {14, 16},
 }};
+// clang-format on
 
 static void drawText(cv::Mat& img, const std::string& s, cv::Point p, double size, cv::Scalar color) {
     cv::putText(img, s, p, cv::FONT_HERSHEY_SIMPLEX, size, color, 2, cv::LINE_AA);
@@ -55,8 +57,7 @@ static void render(Result& r, double fps, std::size_t dropped) {
     if (r.pose) {
         const auto& k = r.pose->kps;
         for (auto [a, b] : kSkeleton)
-            if (k[a].conf > 0.3f && k[b].conf > 0.3f)
-                cv::line(img, k[a].pt, k[b].pt, {0, 255, 255}, 2, cv::LINE_AA);
+            if (k[a].conf > 0.3f && k[b].conf > 0.3f) cv::line(img, k[a].pt, k[b].pt, {0, 255, 255}, 2, cv::LINE_AA);
         for (const auto& kp : k)
             if (kp.conf > 0.3f) cv::circle(img, kp.pt, 4, {0, 0, 255}, -1, cv::LINE_AA);
     }
@@ -90,7 +91,7 @@ int main(int argc, char** argv) {
 
     PoseEstimator estimator(argv[1]);
 
-    DropOldestQueue<Frame> frames(1);    // inference always sees the newest frame
+    DropOldestQueue<Frame> frames(1);  // inference always sees the newest frame
     DropOldestQueue<Result> results(2);
     std::atomic<bool> running{true};
 

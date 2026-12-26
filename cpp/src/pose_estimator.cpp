@@ -39,8 +39,8 @@ std::optional<Pose> PoseEstimator::detect(const cv::Mat& bgr, float minScore) {
 
     const std::array<int64_t, 4> shape{1, 3, size_, size_};
     auto mem = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
-    Ort::Value input = Ort::Value::CreateTensor<float>(mem, blob.ptr<float>(), blob.total(),
-                                                       shape.data(), shape.size());
+    Ort::Value input =
+        Ort::Value::CreateTensor<float>(mem, blob.ptr<float>(), blob.total(), shape.data(), shape.size());
 
     const char* inNames[] = {inName_.c_str()};
     const char* outNames[] = {outName_.c_str()};
@@ -74,7 +74,6 @@ std::optional<Pose> PoseEstimator::detect(const cv::Mat& bgr, float minScore) {
     const float w = at(2, best) / scale;
     const float h = at(3, best) / scale;
     p.box = {c.x - w / 2, c.y - h / 2, w, h};
-    for (int k = 0; k < 17; ++k)
-        p.kps[k] = {unmap(at(5 + 3 * k, best), at(6 + 3 * k, best)), at(7 + 3 * k, best)};
+    for (int k = 0; k < 17; ++k) p.kps[k] = {unmap(at(5 + 3 * k, best), at(6 + 3 * k, best)), at(7 + 3 * k, best)};
     return p;
 }
