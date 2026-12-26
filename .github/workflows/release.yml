@@ -28,7 +28,7 @@ jobs:
         run: |
           $name = "fitness_app-$env:TAG-windows-x64"
           New-Item -ItemType Directory $name | Out-Null
-          Copy-Item cpp/build/windows/fitness_app.exe, cpp/build/windows/*.dll, README.md, THIRD_PARTY_NOTICES.md $name
+          Copy-Item cpp/build/windows/fitness_app.exe, cpp/build/windows/*.dll, README.md, LICENSE, THIRD_PARTY_NOTICES.md $name
           Compress-Archive $name "$name.zip"
           "$((Get-FileHash "$name.zip" -Algorithm SHA256).Hash.ToLower())  $name.zip" |
             Out-File -Encoding ascii SHA256SUMS.txt
