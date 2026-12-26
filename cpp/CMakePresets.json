@@ -1,0 +1,51 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "windows",
+      "displayName": "Windows (MSVC) - app + tests",
+      "description": "Run scripts/fetch-deps.ps1 first. Needs a Visual Studio developer shell.",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": {
+        "OpenCV_DIR": "${sourceDir}/../third_party/opencv/build/x64/vc16/lib",
+        "ONNXRUNTIME_DIR": "${sourceDir}/../third_party/onnxruntime-win-x64-1.20.1"
+      }
+    },
+    {
+      "name": "linux",
+      "displayName": "Linux (GCC) - app + tests",
+      "description": "Run scripts/fetch-deps.sh first. OpenCV from the system (apt install libopencv-dev).",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": {
+        "ONNXRUNTIME_DIR": "${sourceDir}/../third_party/onnxruntime-linux-x64-1.20.1"
+      }
+    },
+    {
+      "name": "tests-only",
+      "displayName": "Core + tests only (no ONNX Runtime needed)",
+      "inherits": "base",
+      "cacheVariables": { "FITNESS_BUILD_APP": "OFF" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "windows", "configurePreset": "windows" },
+    { "name": "linux", "configurePreset": "linux" },
+    { "name": "tests-only", "configurePreset": "tests-only" }
+  ],
+  "testPresets": [
+    { "name": "base", "hidden": true, "output": { "outputOnFailure": true }, "execution": { "noTestsAction": "error" } },
+    { "name": "windows", "inherits": "base", "configurePreset": "windows" },
+    { "name": "linux", "inherits": "base", "configurePreset": "linux" },
+    { "name": "tests-only", "inherits": "base", "configurePreset": "tests-only" }
+  ]
+}
