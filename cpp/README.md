@@ -6,6 +6,28 @@
                                       + angles, EMA, rep state machine
 ```
 
+## Exercises are data
+
+The engine (`RepEngine`) knows nothing about squats. An exercise is a definition:
+
+```cpp
+Exercise squat() {
+    return {
+        .name = "Squat",
+        .angleLabel = "knee",
+        .repAngle = {LHip, LKnee, LAnkle},                         // angle at the knee
+        .phases = {.start = 160, .turn = 110, .goodDepth = 95},    // stand > 160, squat < 110, deep <= 95
+        .rules = {{.measure = SegmentTilt{LHip, LShoulder}, .max = 45, .message = "Chest up!"}},
+        .startMsg = "Start squatting",
+        .shallowMsg = "Go deeper",
+    };
+}
+```
+
+Each frame the engine picks the body side facing the camera, skips frames whose keypoints are
+unreliable, smooths the angle (EMA), counts reps with hysteresis between `start` and `turn`, and checks
+the form rules. Movements that open first (e.g. a shoulder press) work the same way with `start < turn`.
+
 ## 1. Get the model
 ```
 pip install ultralytics
