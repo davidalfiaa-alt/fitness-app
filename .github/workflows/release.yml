@@ -1,0 +1,41 @@
+name: Release
+
+# Push a version tag to publish a release:  git tag v0.2.0 && git push origin v0.2.0
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write  # create the GitHub release
+
+jobs:
+  windows:
+    name: Build, test & publish (Windows x64)
+    runs-on: windows-2025
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: third_party/dl
+          key: deps-windows-${{ hashFiles('scripts/fetch-deps.ps1') }}
+      # Same entry point as CI and local builds; a release is never published with failing tests.
+      - run: cpp\build.bat
+        shell: cmd
+      - name: Package
+        shell: pwsh
+        run: |
+          $name = "fitness_app-$env:TAG-windows-x64"
+          New-Item -ItemType Directory $name | Out-Null
+          Copy-Item cpp/build/windows/fitness_app.exe, cpp/build/windows/*.dll, README.md, THIRD_PARTY_NOTICES.md $name
+          Compress-Archive $name "$name.zip"
+          "$((Get-FileHash "$name.zip" -Algorithm SHA256).Hash.ToLower())  $name.zip" |
+            Out-File -Encoding ascii SHA256SUMS.txt
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:TAG "fitness_app-$env:TAG-windows-x64.zip" SHA256SUMS.txt `
+            --title "Fitness App $env:TAG" --generate-notes --verify-tag
