@@ -1,0 +1,10 @@
+# Opens PRs when the pinned GitHub Actions have new releases.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
