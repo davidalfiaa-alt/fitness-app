@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
-#include <optional>
 #include <string>
 
 #include <opencv2/core.hpp>
@@ -26,13 +25,17 @@ class Ema {
 public:
     explicit Ema(float alpha = 0.4f) : alpha_(alpha) {}
     float operator()(float x) {
-        v_ = v_ ? alpha_ * x + (1 - alpha_) * *v_ : x;
-        return *v_;
+        // A plain flag instead of std::optional: GCC reports a false "maybe uninitialized"
+        // for optional<float> in optimized builds (GCC bug 80635).
+        v_ = primed_ ? alpha_ * x + (1 - alpha_) * v_ : x;
+        primed_ = true;
+        return v_;
     }
 
 private:
     float alpha_;
-    std::optional<float> v_;
+    float v_ = 0;
+    bool primed_ = false;
 };
 
 struct Feedback {
