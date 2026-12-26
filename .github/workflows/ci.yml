@@ -74,3 +74,50 @@ jobs:
             cpp/build/windows/fitness_app.exe
             cpp/build/windows/*.dll
           retention-days: 14
+
+  sanitizers:
+    name: Sanitizers (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "ASan+UBSan", preset: linux-asan }
+          - { name: "TSan", preset: linux-tsan }
+    env:
+      ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1
+      UBSAN_OPTIONS: print_stacktrace=1
+      TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install OpenCV and Ninja
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libopencv-dev ninja-build
+      # Ubuntu 24.04 uses more ASLR entropy than the sanitizers' shadow memory layout allows.
+      - run: sudo sysctl vm.mmap_rnd_bits=28
+      - run: cmake --preset ${{ matrix.preset }}
+        working-directory: cpp
+      - run: cmake --build --preset ${{ matrix.preset }}
+        working-directory: cpp
+      - run: ctest --preset ${{ matrix.preset }}
+        working-directory: cpp
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install OpenCV and Ninja
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libopencv-dev ninja-build
+      - run: cmake --preset linux-coverage && cmake --build --preset linux-coverage && ctest --preset linux-coverage
+        working-directory: cpp
+      - run: pipx install gcovr==8.9
+      - name: Report
+        run: |
+          mkdir -p coverage
+          gcovr --root . --filter cpp/src/ --exclude-throw-branches \
+            --txt coverage/summary.txt --html-details coverage/index.html --print-summary
+          { echo '### Coverage of `cpp/src` (unit tests)'; echo '```'; cat coverage/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: coverage/

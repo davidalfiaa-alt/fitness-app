@@ -35,17 +35,41 @@
       "displayName": "Core + tests only (no ONNX Runtime needed)",
       "inherits": "base",
       "cacheVariables": { "FITNESS_BUILD_APP": "OFF" }
+    },
+    {
+      "name": "linux-asan",
+      "displayName": "Tests under AddressSanitizer + UndefinedBehaviorSanitizer",
+      "inherits": "tests-only",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "FITNESS_SANITIZE": "address,undefined" }
+    },
+    {
+      "name": "linux-tsan",
+      "displayName": "Tests under ThreadSanitizer (data races)",
+      "inherits": "tests-only",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "FITNESS_SANITIZE": "thread" }
+    },
+    {
+      "name": "linux-coverage",
+      "displayName": "Tests with gcov coverage",
+      "inherits": "tests-only",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "FITNESS_COVERAGE": "ON" }
     }
   ],
   "buildPresets": [
     { "name": "windows", "configurePreset": "windows" },
     { "name": "linux", "configurePreset": "linux" },
-    { "name": "tests-only", "configurePreset": "tests-only" }
+    { "name": "tests-only", "configurePreset": "tests-only" },
+    { "name": "linux-asan", "configurePreset": "linux-asan" },
+    { "name": "linux-tsan", "configurePreset": "linux-tsan" },
+    { "name": "linux-coverage", "configurePreset": "linux-coverage" }
   ],
   "testPresets": [
     { "name": "base", "hidden": true, "output": { "outputOnFailure": true }, "execution": { "noTestsAction": "error" } },
     { "name": "windows", "inherits": "base", "configurePreset": "windows" },
     { "name": "linux", "inherits": "base", "configurePreset": "linux" },
-    { "name": "tests-only", "inherits": "base", "configurePreset": "tests-only" }
+    { "name": "tests-only", "inherits": "base", "configurePreset": "tests-only" },
+    { "name": "linux-asan", "inherits": "base", "configurePreset": "linux-asan" },
+    { "name": "linux-tsan", "inherits": "base", "configurePreset": "linux-tsan" },
+    { "name": "linux-coverage", "inherits": "base", "configurePreset": "linux-coverage" }
   ]
 }
