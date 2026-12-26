@@ -14,6 +14,7 @@ struct Keypoint {
 };
 
 // COCO-17 keypoint order used by YOLOv8-pose.
+// clang-format off
 enum Kp {
     Nose = 0,
     LShoulder = 5, RShoulder = 6,
@@ -23,6 +24,7 @@ enum Kp {
     LKnee = 13, RKnee = 14,
     LAnkle = 15, RAnkle = 16,
 };
+// clang-format on
 
 struct Pose {
     float score;
