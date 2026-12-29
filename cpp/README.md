@@ -1,4 +1,4 @@
-# Fitness App - C++ real-time squat coach
+# Fitness Vision Engine - C++ real-time squat coach
 
 ```
 [capture thread] --frames(cap 1)--> [inference thread] --results(cap 2)--> [main: render]
