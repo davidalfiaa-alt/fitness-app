@@ -1,7 +1,7 @@
-# Fitness App — real-time squat coach
+# Fitness Vision Engine — real-time squat coach
 
-[![CI](https://github.com/davidalfiaa-alt/fitness-app/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/davidalfiaa-alt/fitness-app/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/davidalfiaa-alt/fitness-app/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/davidalfiaa-alt/fitness-app/actions/workflows/codeql.yml)
+[![CI](https://github.com/davidalfiaa-alt/fitness-vision-engine/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/davidalfiaa-alt/fitness-vision-engine/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/davidalfiaa-alt/fitness-vision-engine/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/davidalfiaa-alt/fitness-vision-engine/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Camera → pose estimation → joint angles → rep counting + form feedback.

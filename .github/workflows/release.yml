@@ -38,4 +38,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create $env:TAG "fitness_app-$env:TAG-windows-x64.zip" SHA256SUMS.txt `
-            --title "Fitness App $env:TAG" --generate-notes --verify-tag
+            --title "Fitness Vision Engine $env:TAG" --generate-notes --verify-tag
